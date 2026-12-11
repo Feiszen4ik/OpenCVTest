@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# модель MediaPipe скачивается сама при первом запуске
+models/hand_landmarker.task
