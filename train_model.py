@@ -14,7 +14,17 @@ MODEL_FILE = os.path.join("models", "asl_model.joblib")
 
 
 def train(data_file=DATA_FILE, model_file=MODEL_FILE):
+    if not os.path.exists(data_file):
+        raise SystemExit("Нет файла data/landmarks.csv. Сначала запусти collect_data.py")
     df = pd.read_csv(data_file)
+    counts = df["label"].value_counts()
+    if len(df) == 0:
+        raise SystemExit("В data/landmarks.csv нет примеров. Запусти collect_data.py, "
+                         "нажми ПРОБЕЛ на каждой букве и дождись счётчика 150/150")
+    if len(counts) < 2:
+        raise SystemExit(f"Записана только буква {counts.index[0]}. Нужно минимум две разные буквы")
+    if counts.min() < 5:
+        raise SystemExit(f"Слишком мало примеров:\n{counts.to_string()}\nНужно хотя бы по 5 на букву, лучше 150")
     X = df.drop(columns=["label"]).values.astype(np.float32)
     y = df["label"].values
     print(f"Примеров: {len(df)}, букв: {df['label'].nunique()}")

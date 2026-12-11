@@ -39,6 +39,8 @@ def main():
         writer.writerow(["label"] + [f"{a}{i}" for i in range(21) for a in "xyz"])
 
     cap = cv2.VideoCapture(args.camera)
+    print("Кликни по окну с камерой, иначе клавиши уйдут в терминал.")
+    print("Покажи букву, нажми ПРОБЕЛ и держи жест. N - пропустить, Q - выход.")
     tracker = HandTracker(video_mode=True)
 
     for letter in args.letters.upper():
@@ -62,19 +64,29 @@ def main():
             cv2.putText(frame, f"Letter: {letter}", (10, 40), cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 255, 255), 3)
             cv2.putText(frame, status, (10, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.8,
                         (0, 0, 255) if recording else (255, 255, 255), 2)
+            if hands:
+                cv2.putText(frame, "Hand: OK", (10, 115), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
+            else:
+                cv2.putText(frame, "Hand: NOT FOUND", (10, 115), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 255), 2)
             cv2.imshow("Collect data", frame)
 
-            key = cv2.waitKey(1) & 0xFF
-            if key == ord(" "):
+            key = cv2.waitKey(1)
+            if key == -1:
+                continue
+            # учитываем и английскую, и русскую раскладку
+            if key == 32:
                 recording = True
-            elif key in (ord("n"), ord("N")):
+                print(f"{letter}: запись пошла")
+            elif key in (ord("n"), ord("N"), ord("т"), ord("Т")):
                 break
-            elif key in (ord("q"), ord("Q")):
+            elif key in (ord("q"), ord("Q"), ord("й"), ord("Й"), 27):
                 f.close()
                 cap.release()
                 cv2.destroyAllWindows()
                 return
         print(f"{letter}: записано {count}")
+        if count == 0:
+            print("  (буква пропущена: пробел не нажимали или рука не была видна)")
 
     f.close()
     cap.release()
