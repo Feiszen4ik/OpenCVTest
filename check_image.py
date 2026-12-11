@@ -12,6 +12,7 @@ import cv2
 import joblib
 
 from src.hand_tracker import HandTracker, draw_hand, hand_bbox, landmarks_to_features
+from src import rules
 
 MODEL_FILE = os.path.join("models", "asl_model.joblib")
 
@@ -41,8 +42,12 @@ def main():
             letter = model.classes_[proba.argmax()]
             label = f"{letter} {proba.max():.0%}"
             print(" ", label)
-            cv2.putText(frame, label, (x1, max(y1 - 10, 25)),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 200, 0), 2)
+        else:
+            h, w = frame.shape[:2]
+            label = rules.classify(hand["points"], aspect=w / h) or "?"
+            print(" ", label)
+        cv2.putText(frame, label, (x1, max(y1 - 10, 25)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 255), 2)
 
     os.makedirs("screenshots", exist_ok=True)
     out = os.path.join("screenshots", "check_" + os.path.splitext(os.path.basename(path))[0] + ".png")
